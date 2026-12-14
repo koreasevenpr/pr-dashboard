@@ -4,7 +4,7 @@
 """
 from __future__ import annotations
 
-import base64, html, re, sys
+import base64, html, json, re, sys
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -69,7 +69,7 @@ def cum_chart(cum: dict[str, list[int]], days: list[date]) -> str:
     W, H, L, R, T, B = 760, 330, 44, 118, 20, 40
     top = max(max(v) for v in cum.values())
     ymax = max(4, -(-top // 4) * 4)
-    x = lambda i: L + i * (W - L - R) / (len(days) - 1)
+    x = lambda i: L + i * (W - L - R) / max(len(days) - 1, 1)          # 매월 2일은 하루치뿐
     y = lambda v: T + (H - T - B) * (1 - v / ymax)
     g = []
     for k in range(0, ymax + 1, ymax // 4):
@@ -284,7 +284,8 @@ def render(x: dict) -> str:
         vol=ISSUE.strftime("%y%m%d"), cum_lab=cum_lab(), month=CUM_FROM.month, ndays=len(days),
         today_lab=f"{TODAY_FROM.month}.{TODAY_FROM.day} 00:00 ~ {TODAY_TO.month}.{TODAY_TO.day} {CUTOFF_HOUR:02d}:00",
         agg_lab=f"{CUM_FROM.month}.{CUM_FROM.day} 00:00 ~ {TODAY_TO.month}.{TODAY_TO.day} {CUTOFF_HOUR:02d}:00",
-        cutoff=f"{CUTOFF_HOUR:02d}:00", updated=datetime.now(KST).strftime("%Y.%m.%d %H:%M"))
+        cutoff=f"{CUTOFF_HOUR:02d}:00", iso=ISSUE.isoformat(), iso_lab=f"{ISSUE.month}.{ISSUE.day} ({WEEK[ISSUE.weekday()]})",
+        updated=datetime.now(KST).strftime("%Y.%m.%d %H:%M"))
 
 
 def cum_lab() -> str:
@@ -319,6 +320,7 @@ if __name__ == "__main__":
     ap.add_argument("--raw", default=str(Path(__file__).with_name("raw.json")))
     ap.add_argument("--out")
     ap.add_argument("--web", action="store_true", help="로고·캐릭터 없는 공개용 버전")
+    ap.add_argument("--archive", help="날짜별 보관 폴더: 같은 페이지를 폴더/YYYY-MM-DD.html 로도 저장하고 dates.json 갱신")
     a = ap.parse_args()
     set_dates(date.fromisoformat(a.date) if a.date else datetime.now(KST).date())
     out = Path(a.out) if a.out else ROOT / "output" / f"pr_dashboard_{ISSUE:%Y%m%d}.html"
@@ -326,4 +328,9 @@ if __name__ == "__main__":
     ctx = build(Path(a.raw), out)
     if a.web:
         out.write_text(web_version(out.read_text(encoding="utf-8")), encoding="utf-8")
+    if a.archive:
+        arc = Path(a.archive); arc.mkdir(parents=True, exist_ok=True)
+        (arc / f"{ISSUE.isoformat()}.html").write_text(out.read_text(encoding="utf-8"), encoding="utf-8")
+        dates = sorted((f.stem for f in arc.glob("20??-??-??.html")), reverse=True)
+        (arc / "dates.json").write_text(json.dumps({"dates": dates}), encoding="utf-8")
     print(out, "today", {k: len(v) for k, v in ctx["today"].items()}, "tot", ctx["tot"])

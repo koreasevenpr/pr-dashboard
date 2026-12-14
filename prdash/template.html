@@ -74,8 +74,15 @@ table{border-collapse:collapse;width:100%}.rank th{font-size:11.5px;color:var(--
 footer{background:var(--g9);color:rgba(255,255,255,.6);font-size:12.5px;line-height:1.7;margin-top:44px;padding:26px 0}
 @media(max-width:1000px){.today{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.hero .cast{width:180px}}
 @media(max-width:640px){.wrap{padding:0 16px}.today{grid-template-columns:1fr}.big{font-size:64px}.hero .wrap{grid-template-columns:1fr}.hero .cast{width:200px}.pts{grid-template-columns:1fr}.heat{display:block;overflow-x:auto}}
+.dpick{display:none;align-items:center;gap:10px;font-family:var(--f);letter-spacing:0;font-size:13px;color:var(--ink2);font-weight:600}
+.dpick select{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:1.5px solid var(--g);border-radius:8px;padding:7px 34px 7px 12px;cursor:pointer;
+appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--g) 50%),linear-gradient(135deg,var(--g) 50%,transparent 50%);
+background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.dpick select:focus{outline:2px solid var(--o);outline-offset:1px}
+.meta{align-items:center;flex-wrap:wrap;gap:8px 16px}
+@media(max-width:640px){.dpick{order:3;width:100%;justify-content:space-between}.dpick select{flex:1;max-width:220px}}
 </style></head><body>
-<div class="wrap meta"><span>● PR DAILY DASHBOARD</span><span>VOL.%%vol%%</span></div>
+<div class="wrap meta"><span>● PR DAILY DASHBOARD</span><label class="dpick" id="dpick">날짜별 보기 <select aria-label="날짜 선택"><option value="%%iso%%">%%iso_lab%%</option></select></label><span>VOL.%%vol%%</span></div>
 <header class="hero"><div class="wrap"><div>
   <img class="logo" src="%%logo%%" alt="7-ELEVEN">
   <div class="ey">CVS PRESS RELEASE MONITOR</div>
@@ -118,4 +125,25 @@ footer{background:var(--g9);color:rgba(255,255,255,.6);font-size:12.5px;line-hei
 보도자료 판별: 제목 맨 앞이 회사명(세븐일레븐·코리아세븐 / CU·BGF리테일 / GS25·GS리테일 / 이마트24)이고, 경쟁사 비교·부정 이슈 기사가 아니며, %%min_out%%개 이상 매체가 받아쓴 자료. 같은 자료를 다룬 기사는 1건으로 묶었습니다.<br>
 자동 집계라 일부 누락·오분류가 있을 수 있으니 보고 전 원문 확인을 권장합니다.</div></footer>
 <div class="stripe"></div>
+<script>
+(function(){
+  var box=document.getElementById('dpick'), sel=box.querySelector('select'), cur='%%iso%%';
+  var root=/\/d\/[^\/]*$/.test(location.pathname)?'../':'';
+  if(location.protocol==='file:')return;
+  fetch(root+'d/dates.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||!j.dates||!j.dates.length)return;
+    var W='일월화수목금토';
+    sel.innerHTML='';
+    j.dates.forEach(function(d,i){
+      var x=new Date(d+'T00:00:00+09:00'), o=document.createElement('option');
+      o.value=d; o.textContent=(x.getMonth()+1)+'.'+x.getDate()+' ('+W[x.getDay()]+')'+(i===0?' · 최신':'');
+      if(d===cur)o.selected=true; sel.appendChild(o);
+    });
+    box.style.display='inline-flex';
+    sel.addEventListener('change',function(){
+      location.href=sel.value===j.dates[0]?root:root+'d/'+sel.value+'.html';
+    });
+  }).catch(function(){});
+})();
+</script>
 </body></html>
