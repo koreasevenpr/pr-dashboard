@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from newsbrief.config import KST, Settings, press_from_url   # noqa: E402
 from newsbrief.collector import NaverCollector, _get, clean  # noqa: E402
 
@@ -72,6 +73,45 @@ def collect_all(since: datetime, until: datetime) -> list[dict]:
     return rows
 
 
+def collect_extra(rows: list[dict], since: datetime, until: datetime) -> list[dict]:
+    """2차 수집: 보도자료별 상품명·수치로 다시 검색 (제목에 브랜드가 없는 기사 보강)."""
+    from analyze import KST as _K  # noqa: F401
+    from match import releases, extra_queries
+    for r in rows:
+        r["dt"] = datetime.fromisoformat(r["pub"]).astimezone(KST)
+    rel = releases(rows)
+    nc = NaverCollector(Settings())
+    seen = {r["url"] for r in rows}
+    extra = []
+    for q, c in extra_queries(rel):
+        lo, hi = max(since, c["first"] - timedelta(hours=6)), min(until, c["first"] + timedelta(days=4))
+        n = 0
+        for start in (1, 101):
+            try:
+                items = _get(nc.URL, params={"query": q, "display": 100, "start": start, "sort": "sim"},
+                             headers=nc.headers).json().get("items", [])
+            except Exception as e:
+                log.warning("검색 실패 '%s': %s", q, e)
+                break
+            for it in items:
+                pub = parsedate_to_datetime(it["pubDate"]).astimezone(KST)
+                url = it.get("originallink") or it.get("link")
+                if not (lo <= pub <= hi) or url in seen:
+                    continue
+                seen.add(url); n += 1
+                extra.append({"title": clean(it["title"]), "desc": clean(it.get("description")), "url": url,
+                              "naver": it.get("link", ""), "pub": pub.isoformat(), "query": q, "extra": True,
+                              "press": press_from_url(url) or "", "host": urlparse(url).hostname or ""})
+            if len(items) < 100:
+                break
+            time.sleep(0.08)
+        log.info("추가검색 '%s' +%d", q, n)
+    for r in rows:
+        for k in [k for k in r if k == "dt" or k.startswith("_")]:
+            r.pop(k)
+    return extra
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     ap = argparse.ArgumentParser()
@@ -81,5 +121,6 @@ if __name__ == "__main__":
     issue = date.fromisoformat(a.date) if a.date else datetime.now(KST).date()
     since, until = window(issue)
     rows = collect_all(since, until)
+    rows += collect_extra(rows, since, until)
     Path(a.out).write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
     print(f"{since:%m/%d %H:%M} ~ {until:%m/%d %H:%M} · {len(rows)}건 → {a.out}")

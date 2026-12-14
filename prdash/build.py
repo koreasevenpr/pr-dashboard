@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "prdash"))
 from analyze import ALIASES, ORDER, cluster, core, load, risk_of, shared, strip_tags  # noqa: E402
+from match import classify, releases  # noqa: E402
 from newsbrief.config import KST  # noqa: E402
 from newsbrief.summarizer import BYLINE, LEAD_TAG  # noqa: E402
 
@@ -107,13 +108,20 @@ def build(raw: Path, out: Path) -> dict:
     clusters = cluster(rows)
     for c in clusters:
         c["summary"] = summary(c); c["season"] = season(c)
-    rel = [c for c in clusters if c["outlets"] >= MIN_OUTLETS]
+    rel = releases(rows, MIN_OUTLETS)
+    classify(rel, rows)                 # 내용 일치 기준으로 직접 게재 / 종합기사 / 검토 필요 / 제외 분류
+    taken = {id(a) for c in rel for k in ("seeds", "articles") for a in c[k]}
+    taken |= {id(it["r"]) for c in rel for k in ("roundup", "review", "excluded") for it in c[k]}
+    for c in rel:
+        c["outlets"] = c["count"]       # 이후 지표는 '직접 게재 기사 수'(매체별 개별 집계)
+        c["summary"] = summary(c); c["season"] = season(c)
+    clusters = rel + [c for c in clusters if c["outlets"] < MIN_OUTLETS and not any(id(a) in taken for a in c["articles"])]
 
     # 1) 오늘 구간 (12/13 00:00 ~ 12/14 06:00): 그날 배포가 시작된 회사별 보도자료와, 같은 자료를 다룬 기사 수
     win = [c for c in clusters if TODAY_FROM <= c["first"] < TODAY_TO]
     today = [c for c in win if c["outlets"] >= MIN_OUTLETS or c["first"].date() == ISSUE]
     for c in win:                       # 같은 날 같은 회사의 낱건 기사는 그날 보도자료에 합침
-        if c in today:
+        if c in today or c in rel:
             continue
         ck = core(c["title"]) - ALIASES
         main = next((m for m in today if m["company"] == c["company"] and m["first"].date() == c["first"].date()
@@ -124,6 +132,7 @@ def build(raw: Path, out: Path) -> dict:
         arts = [a for a in c["articles"] if a["dt"] < TODAY_TO]
         c["w_count"] = len(arts)
         c["w_outlets"] = len({a["host"].removeprefix("www.").removeprefix("m.") for a in arts})
+        c.setdefault("n_roundup", 0); c.setdefault("n_review", 0)
     by_today = {co: sorted([c for c in today if c["company"] == co], key=lambda c: c["first"]) for co in ORDER}
 
     # 2) 12/1 ~ 12/13 누적
@@ -165,16 +174,16 @@ def build(raw: Path, out: Path) -> dict:
     ties = [co for co in ORDER if co != "세븐일레븐" and tot[co] == tot["세븐일레븐"]]
     if tot["세븐일레븐"] == tot[lead] and ties:
         points.append(f"{CUM_FROM.month}월 누적 보도자료 <b>{tot['세븐일레븐']}건으로 {' · '.join(LABEL[t] for t in ties)}와 공동 1위</b>입니다. "
-                      f"다만 건당 받아쓴 매체 수는 {LABEL[max(ties, key=lambda t: avg_out[t])]}가 더 많습니다." if any(avg_out[t] > avg_out['세븐일레븐'] for t in ties)
+                      f"다만 건당 게재 기사 수는 {LABEL[max(ties, key=lambda t: avg_out[t])]}가 더 많습니다." if any(avg_out[t] > avg_out['세븐일레븐'] for t in ties)
                       else f"{CUM_FROM.month}월 누적 보도자료 <b>{tot['세븐일레븐']}건으로 공동 1위</b>입니다.")
     elif lead == "세븐일레븐":
         points.append(f"{CUM_FROM.month}월 누적 보도자료 <b>{tot['세븐일레븐']}건으로 4사 중 1위</b>입니다.")
     else:
         points.append(f"{CUM_FROM.month}월 누적 보도자료는 <b>{tot['세븐일레븐']}건(4사 중 {srank}위)</b>으로, 1위 {LABEL[lead]}({tot[lead]}건)와 "
                       f"{tot[lead]-tot['세븐일레븐']}건 차이입니다.")
-    points.append(f"건당 평균 <b>{avg_out['세븐일레븐']:.1f}개 매체</b>가 받아썼습니다(4사 중 {arank}위). "
+    points.append(f"건당 평균 <b>{avg_out['세븐일레븐']:.1f}건</b>이 게재됐습니다(4사 중 {arank}위). "
                   f"가장 많이 퍼진 자료는 ‘{e(max((c for c in period if c['company']=='세븐일레븐'), key=lambda c: c['outlets'])['title'][7:40].strip(' ,'))}…’"
-                  f"({max(c['outlets'] for c in period if c['company']=='세븐일레븐')}개 매체)입니다." if tot["세븐일레븐"] else "")
+                  f"({max(c['outlets'] for c in period if c['company']=='세븐일레븐')}건)입니다." if tot["세븐일레븐"] else "")
     xs = sorted(ORDER, key=lambda co: -xr[co])
     if ISSUE.month == 12 and ISSUE.day <= 24:
         points.append(f"크리스마스 연관 비중은 세븐일레븐 <b>{xr['세븐일레븐']:.0f}%</b>, 가장 높은 곳은 {LABEL[xs[0]]} {xr[xs[0]]:.0f}%입니다. "
@@ -190,7 +199,7 @@ def build(raw: Path, out: Path) -> dict:
                       f"{r0['outlets']}개 매체에 보도됐습니다. 유사 상품 · 고객정보 관리 점검 포인트입니다.")
     points = [p for p in points if p]
 
-    ctx = dict(today=by_today, today_n=len(today), days=days, cum=cum, tot=tot, avg_out=avg_out, sea=sea,
+    ctx = dict(rel_all=rel, today=by_today, today_n=len(today), days=days, cum=cum, tot=tot, avg_out=avg_out, sea=sea,
                xmas_list=xmas_list, topics=topics, topic_names=topic_names, period=period, period_n=len(period), top5=top5, risks=risks, points=points, daily=daily,
                raw_n=len(rows))
     out.write_text(render(ctx))
@@ -206,7 +215,7 @@ def render(x: dict) -> str:
         lis = []
         for c in items:
             lis.append(f'''<a class="rel" href="{e(c['url'])}" target="_blank" rel="noopener">
-              <div class="rel-top"><div class="mbig"><b>{c['w_outlets']}</b><span>개 매체 보도</span><small>기사 {c['w_count']}건</small></div>
+              <div class="rel-top"><div class="mbig"><b>{c['w_count']}</b><span>건 게재</span><small>종합 {c['n_roundup']} · 검토 {c['n_review']}</small></div>
                 <div class="rel-meta"><span class="t">{c['first']:%m.%d %H:%M} 첫 보도</span><span class="tp">{e(c['topic'])}</span>{'<span class="xm">크리스마스</span>' if c['season']=='xmas' else ''}</div></div>
               <div class="rel-title">{e(c['title'])}</div>
               <div class="rel-sum">{e(c['summary'])}</div>
@@ -220,8 +229,9 @@ def render(x: dict) -> str:
 
     # ── 누적 랭킹
     rank_rows = []
-    for i, co in enumerate(sorted(ORDER, key=lambda c: -x["tot"][c])):
-        rank_rows.append(f'''<tr class="{'me' if co=='세븐일레븐' else ''}"><td class="rk">{i+1}</td>
+    for co in sorted(ORDER, key=lambda c: (-x["tot"][c], -x["avg_out"][c])):
+        rk = 1 + sum(x["tot"][o] > x["tot"][co] for o in ORDER)          # 동점이면 같은 순위
+        rank_rows.append(f'''<tr class="{'me' if co=='세븐일레븐' else ''}"><td class="rk">{rk}</td>
           <td><span class="sw" style="background:{COLOR[co]}"></span>{LABEL[co]}</td>
           <td class="num">{x['tot'][co]}</td><td class="num">{x['tot'][co]/len(days):.1f}</td><td class="num">{x['avg_out'][co]:.1f}</td></tr>''')
 
@@ -265,7 +275,7 @@ def render(x: dict) -> str:
 
     top5 = ''.join(f'''<li><span class="no">{i+1:02d}</span><div><div class="tt"><span class="pill" style="background:{COLOR[c['company']]}">{LABEL[c['company']]}</span>{e(c['title'])}</div>
         <div class="bar"><span style="width:{c['outlets']/x['top5'][0]['outlets']*100:.1f}%;background:{COLOR[c['company']]}"></span></div></div>
-        <div class="cnt">{c['outlets']}<small>개 매체</small></div></li>''' for i, c in enumerate(x["top5"]))
+        <div class="cnt">{c['outlets']}<small>건</small></div></li>''' for i, c in enumerate(x["top5"]))
     risks = ''.join(f'''<li><span class="pill" style="background:{COLOR[c['company']]}">{LABEL[c['company']]}</span>
         <div class="rt">{e(strip_tags(c['title']))}<small>{c['first']:%m.%d} 첫 보도 · {c['count']}건 기사</small></div><div class="cnt r">{c['outlets']}<small>개 매체</small></div></li>'''
                     for c in x["risks"]) or '<li>해당 기간 주요 리스크 보도 없음</li>'
@@ -331,6 +341,8 @@ if __name__ == "__main__":
     if a.archive:
         arc = Path(a.archive); arc.mkdir(parents=True, exist_ok=True)
         (arc / f"{ISSUE.isoformat()}.html").write_text(out.read_text(encoding="utf-8"), encoding="utf-8")
+        from report import write_detail
+        write_detail(ctx["rel_all"], arc, ISSUE, CUM_FROM, TODAY_TO)
         dates = sorted((f.stem for f in arc.glob("20??-??-??.html")), reverse=True)
         (arc / "dates.json").write_text(json.dumps({"dates": dates}), encoding="utf-8")
     print(out, "today", {k: len(v) for k, v in ctx["today"].items()}, "tot", ctx["tot"])

@@ -95,13 +95,13 @@ background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:
 <div class="stripe"></div>
 
 <main class="wrap">
-<section class="sec"><div class="sh"><div><div class="k">TODAY · 오늘의 보도자료</div><h2>%%today_lab%%, 회사별 보도자료</h2></div><div style="display:flex;align-items:flex-end"><div class="note">그날 배포가 시작된 보도자료와, 같은 자료를 다룬 기사 · 매체 수<br>카드를 누르면 대표 기사 원문으로 이동</div><img src="%%c1%%" alt=""></div></div>
+<section class="sec"><div class="sh"><div><div class="k">TODAY · 오늘의 보도자료</div><h2>%%today_lab%%, 회사별 보도자료</h2></div><div style="display:flex;align-items:flex-end"><div class="note">그날 배포가 시작된 보도자료와, 내용이 같은 게재 기사 수(매체별 개별 집계) · 종합기사 · 검토 필요<br>카드를 누르면 대표 기사 원문으로 이동</div><img src="%%c1%%" alt=""></div></div>
 <div class="today">%%cols%%</div></section>
 
 <section class="sec"><div class="sh"><div><div class="k">TREND · %%month%%월 누계</div><h2>%%cum_lab%% 보도자료 누적 건수 비교</h2></div><div style="display:flex;align-items:flex-end"><div class="note">%%min_out%%개 이상 매체가 받아쓴 자료 기준</div><img src="%%c3%%" alt=""></div></div>
 <div class="grid2"><div class="card"><h3>누적 추이</h3><div class="sub">날짜별 누적 보도자료 건수 · 굵은 선이 세븐일레븐</div>%%cum_chart%%
   <table class="heat"><thead><tr><th></th>%%heat_head%%</tr></thead><tbody>%%heat%%</tbody></table></div>
-<div class="card"><h3>누계 순위</h3><div class="sub">일평균 = %%ndays%%일 기준 · 확산 = 건당 받아쓴 매체 수 평균</div>
+<div class="card"><h3>누계 순위</h3><div class="sub">일평균 = %%ndays%%일 기준 · 확산 = 건당 게재 기사 수 평균(직접 게재)</div>
   <table class="rank"><thead><tr><th></th><th>회사</th><th>누계</th><th>일평균</th><th>평균 확산</th></tr></thead><tbody>%%rank_rows%%</tbody></table>
   </div></div></section>
 
@@ -122,13 +122,14 @@ background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:
 <div class="pts"><img src="%%c1%%" alt=""><ol>%%points%%</ol></div></section>
 </main>
 <footer><div class="wrap">출처: 네이버 뉴스 검색 API · 수집 기사 %%raw_n%%건(전체 매체) · 집계 %%agg_lab%% · 업데이트 %%updated%%<br>
-보도자료 판별: 제목 맨 앞이 회사명(세븐일레븐·코리아세븐 / CU·BGF리테일 / GS25·GS리테일 / 이마트24)이고, 경쟁사 비교·부정 이슈 기사가 아니며, %%min_out%%개 이상 매체가 받아쓴 자료. 같은 자료를 다룬 기사는 1건으로 묶었습니다.<br>
+보도자료 판별: 회사명이 제목 맨 앞에 오고 %%min_out%%개 이상 매체가 받아쓴 기사 묶음을 보도자료 1건으로 봅니다. 기사 집계는 제목의 브랜드 위치와 상관없이 <b>내용이 그 보도자료와 같은지</b>(상품명·수치·관계자·리드문·특징어)로 판단하며, 다른 매체 기사는 모두 개별 집계합니다(같은 매체 같은 기사만 1건). 여러 브랜드를 묶은 종합기사·판단이 어려운 기사는 따로 셉니다. <a id="dlink" href="d/%%iso%%-detail.html" style="color:inherit;font-weight:700">보도자료별 상세 집계표(기사 목록·매칭 근거) →</a><br>
 자동 집계라 일부 누락·오분류가 있을 수 있으니 보고 전 원문 확인을 권장합니다.</div></footer>
 <div class="stripe"></div>
 <script>
 (function(){
   var box=document.getElementById('dpick'), sel=box.querySelector('select'), cur='%%iso%%';
   var root=/\/d\/[^\/]*$/.test(location.pathname)?'../':'';
+  var dl=document.getElementById('dlink'); if(dl&&root)dl.href=cur+'-detail.html';
   if(location.protocol==='file:')return;
   fetch(root+'d/dates.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
     if(!j||!j.dates||!j.dates.length)return;
