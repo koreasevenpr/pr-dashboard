@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4사 보도자료 데일리 대시보드</title>
+<meta name="claude:search" content="편의점 4사(세븐일레븐, CU, GS25, 이마트24) 보도자료를 매일 집계하는 대시보드. 회사별 보도자료와 보도 매체 수, 월간 누적 건수 비교 그래프, 크리스마스 연관 비율, 주제별 구성, 확산력 순위와 리스크 이슈를 보여 준다. 홍보팀 언론 모니터링 보고서.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--g:#008061;--g9:#062A1E;--o:#F58220;--r:#E1251B;--cr:#F4F1E8;--ink:#0E1A14;--ink2:#3A4741;--mu:#6B7871;--ln:#E4DFD2;
+--f:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--d:"Space Grotesk","Pretendard Variable",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--cr);font-family:var(--f);color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.meta{display:flex;justify-content:space-between;font-family:var(--d);font-weight:700;font-size:12px;letter-spacing:.2em;color:var(--mu);padding:14px 0}
+.hero{background:var(--g9);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1fr auto;gap:24px;padding-top:40px;padding-bottom:36px}
+.hero img.logo{height:26px}.wordmark{font-family:var(--d);font-weight:700;font-size:15px;letter-spacing:.2em;color:#8FE0BE}.ey{font-family:var(--d);font-weight:700;font-size:13px;letter-spacing:.28em;color:var(--o);margin-top:26px}
+.big{font-family:var(--d);font-weight:700;font-size:96px;line-height:.95;letter-spacing:-.04em;margin-top:8px}
+.big small{font-size:28px;letter-spacing:0;margin-left:12px;color:rgba(255,255,255,.6)}
+.hero h1{font-size:34px;margin:18px 0 6px;letter-spacing:-.02em}.hero h1 i{color:var(--o);font-style:normal}
+.hero p{margin:0;color:rgba(255,255,255,.7);font-size:15px}.win{font-family:var(--d);color:#8FE0BE;font-size:13px;letter-spacing:.06em;margin-top:10px}
+.kpis{display:flex;gap:36px;margin-top:26px}.kpis b{font-family:var(--d);font-size:42px}.kpis small{font-size:15px;margin-left:3px}
+.kpis span{display:block;font-family:var(--d);font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.55);margin-top:4px}
+.hero .cast{align-self:end;width:300px}
+.stripe{height:8px;background:linear-gradient(90deg,var(--o) 0 33.3%,var(--r) 33.3% 66.6%,var(--g) 66.6%)}
+.sec{padding:44px 0 8px}.sh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:22px}
+.sh .k{font-family:var(--d);font-weight:700;font-size:12px;letter-spacing:.26em;color:var(--o)}.sh h2{margin:6px 0 0;font-size:26px;letter-spacing:-.02em}
+.sh .note{font-size:13px;color:var(--mu);text-align:right}.sh img{height:64px;margin-left:12px}
+.today{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.co{background:#fff;border-radius:16px;overflow:hidden;border-top:6px solid var(--c)}
+.co-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--ln)}
+.co-name{font-weight:800;font-size:18px;color:var(--c)}.co-n{font-family:var(--d);font-weight:700;font-size:40px;line-height:1}.co-n small{font-size:15px;margin-left:2px;font-family:var(--f)}
+.rel{display:block;padding:16px 18px;border-bottom:1px dashed var(--ln)}.rel:hover{background:#FAF8F2}
+.rel-meta{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;align-items:center}
+.rel-meta .t{font-family:var(--d);color:var(--mu)}.rel-meta .tp{background:var(--cr);padding:2px 7px;border-radius:5px;font-weight:600}
+.xm{background:#FDE9E7;color:var(--r);padding:2px 7px;border-radius:5px;font-weight:700}
+.rel-title{font-weight:800;font-size:15.5px;line-height:1.4;margin-top:8px}.rel-sum{font-size:13px;line-height:1.55;color:var(--ink2);margin-top:6px}
+.rel-foot{display:flex;justify-content:flex-end;margin-top:10px;font-size:12px}
+.rel-top{display:flex;gap:14px;align-items:center}.mbig{flex:none;background:var(--c);color:#fff;border-radius:12px;padding:10px 12px;min-width:92px;text-align:center}
+.mbig b{display:block;font-family:var(--d);font-size:40px;line-height:1}.mbig span{display:block;font-size:11.5px;font-weight:700;margin-top:4px}
+.mbig small{display:block;font-size:11px;opacity:.8;margin-top:2px}.rel-top .rel-meta{flex-direction:column;align-items:flex-start;gap:5px}
+.co-n em{display:block;font-style:normal;font-family:var(--f);font-size:12px;color:var(--mu);text-align:right;margin-top:4px}
+.tmat th,.tmat td{padding:6px 4px;border-bottom:1px solid var(--ln);font-size:12.5px}.tmat thead th{color:var(--mu);font-weight:600;white-space:nowrap}
+.tmat tbody th{text-align:left;font-size:14px;font-weight:700}.tmat tbody th i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.tmat tbody th small{display:block;font-weight:500;font-size:11.5px;color:var(--mu);margin:3px 0 0 17px}.tsum{text-align:center;font-family:var(--d);font-weight:700;font-size:16px}.cov{color:var(--c);font-weight:700}
+.fresh{color:var(--o);font-weight:700}.go{color:var(--mu)}.empty{padding:28px 18px;color:var(--mu);font-size:14px;text-align:center}
+.grid2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}.card{background:#fff;border-radius:16px;padding:22px 24px}
+.card h3{margin:0 0 4px;font-size:17px}.card .sub{font-size:12.5px;color:var(--mu);margin-bottom:14px}
+.chart{width:100%;height:auto}.ax{font-family:var(--d);font-size:12px;fill:#8A948F}.lab{font-weight:700;font-size:13px}.labn{font-family:var(--d)}
+table{border-collapse:collapse;width:100%}.rank th{font-size:11.5px;color:var(--mu);text-align:right;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ln)}
+.rank th:nth-child(-n+2){text-align:left}.rank td{padding:12px 8px;border-bottom:1px solid var(--ln);font-size:15px;font-weight:600}
+.rank .num{text-align:right;font-family:var(--d)}.rank .rk{font-family:var(--d);color:var(--mu);width:28px}.rank tr.me td{background:#E2F1EA;font-weight:800}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:0}
+.heat{margin-top:16px}.heat th{font-size:11px;font-weight:600;color:var(--mu);padding:4px 0;text-align:center}.heat th small{font-size:10px}
+.heat th.we{color:var(--r)}.heat tbody th{text-align:left;font-size:13px;color:var(--ink);white-space:nowrap;padding-right:10px}
+.hc{text-align:center;padding:3px 0}.dotn{display:inline-flex;width:26px;height:26px;border-radius:50%;color:#fff;font-family:var(--d);font-weight:700;font-size:12px;align-items:center;justify-content:center}
+.z{color:#CFC8B6}.xrow{display:grid;grid-template-columns:96px 1fr 84px;gap:12px;align-items:center;margin:12px 0}
+.xname{font-weight:700;font-size:14px}.xbar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--cr)}
+.seg{display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--d);font-weight:700;font-size:12px;white-space:nowrap}
+.s-x{background:var(--r)}.s-s{background:var(--o)}.s-e{background:#CFC8B6;color:var(--ink)}
+.xval{text-align:right}.xval b{font-family:var(--d);font-size:20px;display:block}.xval small{font-size:11.5px;color:var(--mu)}.xval b.tb{font-family:var(--f);font-size:13px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.xl{list-style:none;padding:0;margin:14px 0 0;font-size:13px;border-top:1px solid var(--ln)}.xl li{padding:8px 0;border-bottom:1px solid var(--ln)}.xl .d{font-family:var(--d);color:var(--mu);margin-right:8px}
+.tt2 th{font-size:12px;color:var(--mu);font-weight:600;padding:6px}.tt2 tbody th{text-align:left;font-size:13px;color:var(--ink)}
+.tt2 td{text-align:center;padding:5px;position:relative}.tcell{display:block;height:34px;border-radius:8px}.tt2 td b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--d);color:#fff;font-size:14px}
+.ol{list-style:none;padding:0;margin:0}.ol li{display:grid;grid-template-columns:40px 1fr 90px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}
+.ol .no{font-family:var(--d);font-weight:700;font-size:22px;color:var(--g)}.ol .tt{font-weight:700;font-size:14px;line-height:1.4}
+.pill{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:5px;margin-right:8px}
+.ol .bar{height:6px;background:var(--cr);border-radius:4px;margin-top:8px}.ol .bar span{display:block;height:100%;border-radius:4px}
+.cnt{text-align:right;font-family:var(--d);font-weight:700;font-size:26px}.cnt small{font-family:var(--f);font-size:11.5px;color:var(--mu);margin-left:2px}.cnt.r{color:var(--r)}
+.risk li{grid-template-columns:auto 1fr 90px}.rt{font-weight:700;font-size:14px}.rt small{display:block;font-weight:500;color:var(--mu);font-size:12px;margin-top:3px}
+.pts{background:var(--g9);color:#fff;border-radius:18px;padding:28px 30px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start}
+.pts img{width:130px}.pts ol{list-style:none;padding:0;margin:0}.pts li{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.pts .pn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--o);font-family:var(--d);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+.pts p{margin:2px 0 0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.88)}.pts b{color:#8FE0BE}
+footer{background:var(--g9);color:rgba(255,255,255,.6);font-size:12.5px;line-height:1.7;margin-top:44px;padding:26px 0}
+@media(max-width:1000px){.today{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.hero .cast{width:180px}}
+@media(max-width:640px){.wrap{padding:0 16px}.today{grid-template-columns:1fr}.big{font-size:64px}.hero .wrap{grid-template-columns:1fr}.hero .cast{width:200px}.pts{grid-template-columns:1fr}.heat{display:block;overflow-x:auto}}
+.dpick{display:none;align-items:center;gap:10px;font-family:var(--f);letter-spacing:0;font-size:13px;color:var(--ink2);font-weight:600}
+.dpick select{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:1.5px solid var(--g);border-radius:8px;padding:7px 34px 7px 12px;cursor:pointer;
+appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--g) 50%),linear-gradient(135deg,var(--g) 50%,transparent 50%);
+background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.dpick select:focus{outline:2px solid var(--o);outline-offset:1px}
+.meta{align-items:center;flex-wrap:wrap;gap:8px 16px}
+@media(max-width:640px){.dpick{order:3;width:100%;justify-content:space-between}.dpick select{flex:1;max-width:220px}}
+</style></head><body>
+<div class="wrap meta"><span>● PR DAILY DASHBOARD</span><label class="dpick" id="dpick">날짜별 보기 <select aria-label="날짜 선택"><option value="2026-12-08">12.8 (화)</option></select></label><span>VOL.261208</span></div>
+<header class="hero"><div class="wrap"><div>
+  <div class="wordmark">PR DAILY</div>
+  <div class="ey">CVS PRESS RELEASE MONITOR</div>
+  <div class="big">12.08<small>(화) 06:00 기준</small></div>
+  <h1>4사 보도자료 데일리 대시보드<i>.</i></h1>
+  <p>세븐일레븐 · CU · GS25 · 이마트24가 직접 배포한 보도자료를 모아 건수와 내용을 정리했습니다.</p>
+  <div class="win">오늘 집계 12.07 00:00 ~ 12.08 06:00</div>
+  <div class="kpis"><div><b>2</b><small>건</small><span>TODAY · 4사 보도자료</span></div><div><b>49</b><small>건</small><span>관련 기사</span></div><div><b>15</b><small>건</small><span>12.1~12.7 누계</span></div></div>
+</div></div></header>
+<div class="stripe"></div>
+
+<main class="wrap">
+<section class="sec"><div class="sh"><div><div class="k">TODAY · 오늘의 보도자료</div><h2>12.7 00:00 ~ 12.8 06:00, 회사별 보도자료</h2></div><div style="display:flex;align-items:flex-end"><div class="note">그날 배포가 시작된 보도자료와, 같은 자료를 다룬 기사 · 매체 수<br>카드를 누르면 대표 기사 원문으로 이동</div></div></div>
+<div class="today"><div class="co" style="--c:#008061">
+          <div class="co-head"><span class="co-name">세븐일레븐</span><span class="co-n">0<small>건</small><em>기사 0건</em></span></div>
+          <div class="empty">집계 구간 내 보도자료 없음</div></div><div class="co" style="--c:#6A3FA0">
+          <div class="co-head"><span class="co-name">CU</span><span class="co-n">1<small>건</small><em>기사 30건</em></span></div>
+          <a class="rel" href="http://www.popcornnews.net/news/articleView.html?idxno=142942" target="_blank" rel="noopener">
+              <div class="rel-top"><div class="mbig"><b>30</b><span>개 매체 보도</span><small>기사 30건</small></div>
+                <div class="rel-meta"><span class="t">12.07 06:28 첫 보도</span><span class="tp">상생 · ESG</span></div></div>
+              <div class="rel-title">CU, &#x27;2027년 가맹점 상생안&#x27; 체결…점포당 연간 최대 828만 원 지원</div>
+              <div class="rel-sum">CU가 가맹점의 상품 경쟁력 강화와 실질적인 매출 및 수익성 향상을 위해 점포당 연간 최대 828만 원을 지원하는 상생 정책을 이어간다. BGF리테일(282330)이 운영하는 CU는 이달 18일까지 &#x27;2027년 …</div>
+              <div class="rel-foot"><span class="go">원문 보기 →</span></div></a></div><div class="co" style="--c:#0A6FBF">
+          <div class="co-head"><span class="co-name">GS25</span><span class="co-n">1<small>건</small><em>기사 19건</em></span></div>
+          <a class="rel" href="http://www.popcornnews.net/news/articleView.html?idxno=142943" target="_blank" rel="noopener">
+              <div class="rel-top"><div class="mbig"><b>19</b><span>개 매체 보도</span><small>기사 19건</small></div>
+                <div class="rel-meta"><span class="t">12.07 06:36 첫 보도</span><span class="tp">할인 · 행사</span></div></div>
+              <div class="rel-title">GS25, FC서울 우승 기념 프로모션 개최…특화 매장 굿즈 20% 할인</div>
+              <div class="rel-sum">GS리테일이 운영하는 편의점 GS25의 FC서울 특화 매장에서 구단 관련 상품 판매가 크게 늘었다. 올해 해당 매장의 FC서울 굿즈 매출은 전년보다 689% 증가했으며, 매장 전체 매출과 방문 고객 수도 각각 약…</div>
+              <div class="rel-foot"><span class="go">원문 보기 →</span></div></a></div><div class="co" style="--c:#E8A400">
+          <div class="co-head"><span class="co-name">이마트24</span><span class="co-n">0<small>건</small><em>기사 0건</em></span></div>
+          <div class="empty">집계 구간 내 보도자료 없음</div></div></div></section>
+
+<section class="sec"><div class="sh"><div><div class="k">TREND · 12월 누계</div><h2>12.1~12.7 보도자료 누적 건수 비교</h2></div><div style="display:flex;align-items:flex-end"><div class="note">3개 이상 매체가 받아쓴 자료 기준</div></div></div>
+<div class="grid2"><div class="card"><h3>누적 추이</h3><div class="sub">날짜별 누적 보도자료 건수 · 굵은 선이 세븐일레븐</div><svg viewBox="0 0 760 330" class="chart" role="img" aria-label="월간 누적 보도자료 건수"><line x1="44" x2="642" y1="290.0" y2="290.0" stroke="#E4DFD2" stroke-width="1"/><text x="34" y="294.0" text-anchor="end" class="ax">0</text><line x1="44" x2="642" y1="222.5" y2="222.5" stroke="#E4DFD2" stroke-width="1"/><text x="34" y="226.5" text-anchor="end" class="ax">2</text><line x1="44" x2="642" y1="155.0" y2="155.0" stroke="#E4DFD2" stroke-width="1"/><text x="34" y="159.0" text-anchor="end" class="ax">4</text><line x1="44" x2="642" y1="87.5" y2="87.5" stroke="#E4DFD2" stroke-width="1"/><text x="34" y="91.5" text-anchor="end" class="ax">6</text><line x1="44" x2="642" y1="20.0" y2="20.0" stroke="#E4DFD2" stroke-width="1"/><text x="34" y="24.0" text-anchor="end" class="ax">8</text><text x="44.0" y="316" text-anchor="middle" class="ax">12.1</text><text x="243.3" y="316" text-anchor="middle" class="ax">12.3</text><text x="442.7" y="316" text-anchor="middle" class="ax">12.5</text><text x="642.0" y="316" text-anchor="middle" class="ax">12.7</text><polyline points="44.0,256.2 143.7,188.8 243.3,155.0 343.0,155.0 442.7,155.0 542.3,121.2 642.0,121.2" fill="none" stroke="#008061" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="642.0" cy="121.2" r="5" fill="#008061" stroke="#fff" stroke-width="2"/><polyline points="44.0,256.2 143.7,256.2 243.3,222.5 343.0,222.5 442.7,222.5 542.3,188.8 642.0,155.0" fill="none" stroke="#6A3FA0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="642.0" cy="155.0" r="5" fill="#6A3FA0" stroke="#fff" stroke-width="2"/><polyline points="44.0,290.0 143.7,256.2 243.3,256.2 343.0,222.5 442.7,222.5 542.3,188.8 642.0,155.0" fill="none" stroke="#0A6FBF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="642.0" cy="155.0" r="5" fill="#0A6FBF" stroke="#fff" stroke-width="2"/><polyline points="44.0,290.0 143.7,256.2 243.3,256.2 343.0,222.5 442.7,222.5 542.3,222.5 642.0,222.5" fill="none" stroke="#E8A400" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="642.0" cy="222.5" r="5" fill="#E8A400" stroke="#fff" stroke-width="2"/><text x="654" y="126.2" class="lab" fill="#008061">세븐일레븐 <tspan class="labn">5</tspan></text><text x="654" y="160.0" class="lab" fill="#0A6FBF">GS25 <tspan class="labn">4</tspan></text><text x="654" y="177.0" class="lab" fill="#6A3FA0">CU <tspan class="labn">4</tspan></text><text x="654" y="227.5" class="lab" fill="#E8A400">이마트24 <tspan class="labn">2</tspan></text></svg>
+  <table class="heat"><thead><tr><th></th><th class="">1<br><small>화</small></th><th class="">2<br><small>수</small></th><th class="">3<br><small>목</small></th><th class="">4<br><small>금</small></th><th class="we">5<br><small>토</small></th><th class="we">6<br><small>일</small></th><th class="">7<br><small>월</small></th></tr></thead><tbody><tr><th><span class="sw" style="background:#008061"></span>세븐일레븐</th><td class="hc"><span class="dotn" style="background:#008061;opacity:0.64">1</span></td><td class="hc"><span class="dotn" style="background:#008061;opacity:1.00">2</span></td><td class="hc"><span class="dotn" style="background:#008061;opacity:0.64">1</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="dotn" style="background:#008061;opacity:0.64">1</span></td><td class="hc"><span class="z">·</span></td></tr><tr><th><span class="sw" style="background:#6A3FA0"></span>CU</th><td class="hc"><span class="dotn" style="background:#6A3FA0;opacity:0.64">1</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="dotn" style="background:#6A3FA0;opacity:0.64">1</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="dotn" style="background:#6A3FA0;opacity:0.64">1</span></td><td class="hc"><span class="dotn" style="background:#6A3FA0;opacity:0.64">1</span></td></tr><tr><th><span class="sw" style="background:#0A6FBF"></span>GS25</th><td class="hc"><span class="z">·</span></td><td class="hc"><span class="dotn" style="background:#0A6FBF;opacity:0.64">1</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="dotn" style="background:#0A6FBF;opacity:0.64">1</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="dotn" style="background:#0A6FBF;opacity:0.64">1</span></td><td class="hc"><span class="dotn" style="background:#0A6FBF;opacity:0.64">1</span></td></tr><tr><th><span class="sw" style="background:#E8A400"></span>이마트24</th><td class="hc"><span class="z">·</span></td><td class="hc"><span class="dotn" style="background:#E8A400;opacity:0.64">1</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="dotn" style="background:#E8A400;opacity:0.64">1</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="z">·</span></td></tr></tbody></table></div>
+<div class="card"><h3>누계 순위</h3><div class="sub">일평균 = 7일 기준 · 확산 = 건당 받아쓴 매체 수 평균</div>
+  <table class="rank"><thead><tr><th></th><th>회사</th><th>누계</th><th>일평균</th><th>평균 확산</th></tr></thead><tbody><tr class="me"><td class="rk">1</td>
+          <td><span class="sw" style="background:#008061"></span>세븐일레븐</td>
+          <td class="num">5</td><td class="num">0.7</td><td class="num">10.4</td></tr><tr class=""><td class="rk">2</td>
+          <td><span class="sw" style="background:#6A3FA0"></span>CU</td>
+          <td class="num">4</td><td class="num">0.6</td><td class="num">19.0</td></tr><tr class=""><td class="rk">3</td>
+          <td><span class="sw" style="background:#0A6FBF"></span>GS25</td>
+          <td class="num">4</td><td class="num">0.6</td><td class="num">12.8</td></tr><tr class=""><td class="rk">4</td>
+          <td><span class="sw" style="background:#E8A400"></span>이마트24</td>
+          <td class="num">2</td><td class="num">0.3</td><td class="num">17.0</td></tr></tbody></table>
+  </div></div></section>
+
+<section class="sec"><div class="sh"><div><div class="k">SEASON · 크리스마스</div><h2>크리스마스 연관 보도자료 비율 (12.1~12.7)</h2></div><div style="display:flex;align-items:flex-end"><div class="note">제목·요약에 크리스마스·성탄·산타·트리·케이크 등이 있으면 크리스마스,<br>연말·홈파티·겨울 등은 연말 시즌으로 분류</div></div></div>
+<div class="grid2"><div class="card"><h3>회사별 비율</h3><div class="leg"><span><i style="background:#E1251B"></i>크리스마스</span><span><i style="background:#F58220"></i>연말 시즌</span><span><i style="background:#CFC8B6"></i>그 외</span></div><div class="xrow"><div class="xname"><span class="sw" style="background:#008061"></span>세븐일레븐</div>
+          <div class="xbar"><span class="seg s-s" style="width:20.00%">20%</span><span class="seg s-e" style="width:80.00%">80%</span></div>
+          <div class="xval"><b>0%</b><small>0/5건</small></div></div><div class="xrow"><div class="xname"><span class="sw" style="background:#6A3FA0"></span>CU</div>
+          <div class="xbar"><span class="seg s-s" style="width:25.00%">25%</span><span class="seg s-e" style="width:75.00%">75%</span></div>
+          <div class="xval"><b>0%</b><small>0/4건</small></div></div><div class="xrow"><div class="xname"><span class="sw" style="background:#0A6FBF"></span>GS25</div>
+          <div class="xbar"><span class="seg s-x" style="width:25.00%">25%</span><span class="seg s-s" style="width:25.00%">25%</span><span class="seg s-e" style="width:50.00%">50%</span></div>
+          <div class="xval"><b>25%</b><small>1/4건</small></div></div><div class="xrow"><div class="xname"><span class="sw" style="background:#E8A400"></span>이마트24</div>
+          <div class="xbar"><span class="seg s-e" style="width:100.00%">100%</span></div>
+          <div class="xval"><b>0%</b><small>0/2건</small></div></div></div>
+<div class="card"><h3>크리스마스 연관 보도자료</h3><ul class="xl"><li><span class="sw" style="background:#0A6FBF"></span><span class="d">12.04</span>GS25, 가성비 케이크·차별화 와인 대규모 할인 행사</li></ul></div></div></section>
+
+<section class="sec"><div class="sh"><div><div class="k">TOPIC · 주제별 구성</div><h2>4사 보도자료 주제별 구성 (12.1~12.7)</h2></div><div style="display:flex;align-items:flex-end"><div class="note">대표 제목의 키워드로 분류<br>상품 출시 · 할인·행사 · 협업 · 판매 성과 · 상생·ESG · 서비스</div></div></div>
+<div class="grid2"><div class="card"><h3>회사별 주제 비중</h3><div class="sub">막대 안 숫자 = 건수 · 오른쪽 = 가장 많이 낸 주제</div><div class="leg"><span><i style="background:#0E1A14"></i>상품 출시</span><span><i style="background:#F58220"></i>할인 · 행사</span><span><i style="background:#E1251B"></i>협업 · 콜라보</span><span><i style="background:#008061"></i>판매 성과</span><span><i style="background:#8FC9B3"></i>상생 · ESG</span><span><i style="background:#6A4CF0"></i>서비스 · 플랫폼</span></div><div class="xrow"><div class="xname"><span class="sw" style="background:#008061"></span>세븐일레븐</div><div class="xbar"><span class="seg" title="상품 출시 2건" style="width:40.00%;background:#0E1A14">2</span><span class="seg" title="할인 · 행사 1건" style="width:20.00%;background:#F58220">1</span><span class="seg" title="판매 성과 2건" style="width:40.00%;background:#008061">2</span></div><div class="xval"><small>최다</small><b class="tb">상품 출시</b></div></div><div class="xrow"><div class="xname"><span class="sw" style="background:#6A3FA0"></span>CU</div><div class="xbar"><span class="seg" title="상품 출시 1건" style="width:25.00%;background:#0E1A14">1</span><span class="seg" title="할인 · 행사 1건" style="width:25.00%;background:#F58220">1</span><span class="seg" title="판매 성과 1건" style="width:25.00%;background:#008061">1</span><span class="seg" title="상생 · ESG 1건" style="width:25.00%;background:#8FC9B3">1</span></div><div class="xval"><small>최다</small><b class="tb">할인 · 행사</b></div></div><div class="xrow"><div class="xname"><span class="sw" style="background:#0A6FBF"></span>GS25</div><div class="xbar"><span class="seg" title="상품 출시 1건" style="width:25.00%;background:#0E1A14">1</span><span class="seg" title="할인 · 행사 2건" style="width:50.00%;background:#F58220">2</span><span class="seg" title="서비스 · 플랫폼 1건" style="width:25.00%;background:#6A4CF0">1</span></div><div class="xval"><small>최다</small><b class="tb">할인 · 행사</b></div></div><div class="xrow"><div class="xname"><span class="sw" style="background:#E8A400"></span>이마트24</div><div class="xbar"><span class="seg" title="상품 출시 1건" style="width:50.00%;background:#0E1A14">1</span><span class="seg" title="협업 · 콜라보 1건" style="width:50.00%;background:#E1251B">1</span></div><div class="xval"><small>최다</small><b class="tb">상품 출시</b></div></div></div>
+<div class="card"><h3>주제 × 회사 건수</h3><div class="sub">주제마다 가장 많이 퍼진 보도자료 제목을 함께 표시</div>
+  <table class="tmat"><thead><tr><th></th><th><span class="sw" style="background:#008061"></span>세븐일레븐</th><th><span class="sw" style="background:#6A3FA0"></span>CU</th><th><span class="sw" style="background:#0A6FBF"></span>GS25</th><th><span class="sw" style="background:#E8A400"></span>이마트24</th><th>계</th></tr></thead><tbody><tr><th><i style="background:#0E1A14"></i>상품 출시<small>이마트24, 전통유물 모티브 차별화상품 &#x27;유물Z&#x27; 7종 출시…</small></th><td class="hc"><span class="dotn" style="background:#008061;opacity:1.00">2</span></td><td class="hc"><span class="dotn" style="background:#6A3FA0;opacity:0.64">1</span></td><td class="hc"><span class="dotn" style="background:#0A6FBF;opacity:0.64">1</span></td><td class="hc"><span class="dotn" style="background:#E8A400;opacity:0.64">1</span></td><td class="tsum">5</td></tr><tr><th><i style="background:#F58220"></i>할인 · 행사<small>GS25, 가성비 케이크·차별화 와인 대규모 할인 행사…</small></th><td class="hc"><span class="dotn" style="background:#008061;opacity:0.64">1</span></td><td class="hc"><span class="dotn" style="background:#6A3FA0;opacity:0.64">1</span></td><td class="hc"><span class="dotn" style="background:#0A6FBF;opacity:1.00">2</span></td><td class="hc"><span class="z">·</span></td><td class="tsum">4</td></tr><tr><th><i style="background:#E1251B"></i>협업 · 콜라보<small>이마트24, 닌텐도 &#x27;피크민&#x27; 팝업존...게임 체험·굿즈 쇼핑…</small></th><td class="hc"><span class="z">·</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="dotn" style="background:#E8A400;opacity:0.64">1</span></td><td class="tsum">1</td></tr><tr><th><i style="background:#008061"></i>판매 성과<small>CU, &#x27;리센느 원이 도시락&#x27; 100만 개 돌파…누적 매출 6…</small></th><td class="hc"><span class="dotn" style="background:#008061;opacity:1.00">2</span></td><td class="hc"><span class="dotn" style="background:#6A3FA0;opacity:0.64">1</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="z">·</span></td><td class="tsum">3</td></tr><tr><th><i style="background:#8FC9B3"></i>상생 · ESG<small>CU, &#x27;2027년 가맹점 상생안&#x27; 체결…점포당 연간 최대 8…</small></th><td class="hc"><span class="z">·</span></td><td class="hc"><span class="dotn" style="background:#6A3FA0;opacity:0.64">1</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="z">·</span></td><td class="tsum">1</td></tr><tr><th><i style="background:#6A4CF0"></i>서비스 · 플랫폼<small>GS25, 한파에 집콕소비 &#x27;쑥&#x27;...12월 &#x27;퀵커머스&#x27; 프로…</small></th><td class="hc"><span class="z">·</span></td><td class="hc"><span class="z">·</span></td><td class="hc"><span class="dotn" style="background:#0A6FBF;opacity:0.64">1</span></td><td class="hc"><span class="z">·</span></td><td class="tsum">1</td></tr></tbody></table></div></div></section>
+
+<section class="sec"><div class="sh"><div><div class="k">IMPACT · 확산력 &amp; 리스크</div><h2>가장 많이 퍼진 보도자료 · 경쟁사 이슈</h2></div><div style="display:flex;align-items:flex-end"><div class="note">12.1~12.7 · 매체 수 = 같은 내용을 다룬 매체(도메인) 수</div></div></div>
+<div class="grid2"><div class="card"><h3>확산력 TOP 5</h3><ul class="ol"><li><span class="no">01</span><div><div class="tt"><span class="pill" style="background:#6A3FA0">CU</span>CU, &#x27;2027년 가맹점 상생안&#x27; 체결…점포당 연간 최대 828만 원 지원</div>
+        <div class="bar"><span style="width:100.0%;background:#6A3FA0"></span></div></div>
+        <div class="cnt">29<small>개 매체</small></div></li><li><span class="no">02</span><div><div class="tt"><span class="pill" style="background:#E8A400">이마트24</span>이마트24, 전통유물 모티브 차별화상품 &#x27;유물Z&#x27; 7종 출시</div>
+        <div class="bar"><span style="width:69.0%;background:#E8A400"></span></div></div>
+        <div class="cnt">20<small>개 매체</small></div></li><li><span class="no">03</span><div><div class="tt"><span class="pill" style="background:#0A6FBF">GS25</span>GS25, 가성비 케이크·차별화 와인 대규모 할인 행사</div>
+        <div class="bar"><span style="width:65.5%;background:#0A6FBF"></span></div></div>
+        <div class="cnt">19<small>개 매체</small></div></li><li><span class="no">04</span><div><div class="tt"><span class="pill" style="background:#0A6FBF">GS25</span>GS25, FC서울 우승 기념 프로모션 개최…특화 매장 굿즈 20% 할인</div>
+        <div class="bar"><span style="width:62.1%;background:#0A6FBF"></span></div></div>
+        <div class="cnt">18<small>개 매체</small></div></li><li><span class="no">05</span><div><div class="tt"><span class="pill" style="background:#6A3FA0">CU</span>CU, 그릭요거트 독립 카테고리 신설…자체 브랜드 &#x27;그릭타임&#x27; 5종 출시</div>
+        <div class="bar"><span style="width:58.6%;background:#6A3FA0"></span></div></div>
+        <div class="cnt">17<small>개 매체</small></div></li></ul></div>
+<div class="card"><h3>리스크 모니터링</h3><div class="sub">회사명이 제목 맨 앞에 온 부정 이슈(위생·사고·정보유출 등) · 5개 매체 이상</div><ul class="ol risk"><li><span class="pill" style="background:#6A3FA0">CU</span>
+        <div class="rt">CU 연세우유 생크림빵서 식중독균 검출…판매 중단<small>12.07 첫 보도 · 79건 기사</small></div><div class="cnt r">75<small>개 매체</small></div></li></ul></div></div></section>
+
+<section class="sec"><div class="sh"><div><div class="k">CHECK POINT · 홍보팀 보고용</div><h2>세븐일레븐 관점 체크포인트</h2></div></div>
+<div class="pts"><ol><li><span class="pn">1</span><p>12월 누적 보도자료 <b>5건으로 4사 중 1위</b>입니다.</p></li><li><span class="pn">2</span><p>건당 평균 <b>10.4개 매체</b>가 받아썼습니다(4사 중 4위). 가장 많이 퍼진 자료는 ‘연말 홈파티 공략 &#x27;겨울맥주 대축제&#x27;...신상부터 할인…’(13개 매체)입니다.</p></li><li><span class="pn">3</span><p>크리스마스 연관 비중은 세븐일레븐 <b>0%</b>, 가장 높은 곳은 GS25 25%입니다. 성탄 전까지 크리스마스 소재 배포 여지가 있습니다.</p></li><li><span class="pn">4</span><p>CU가 가맹점 상생안을 발표했습니다. 수집 기간 중 세븐일레븐 상생안 보도자료는 없어 <b>비교 보도에 대비</b>가 필요합니다.</p></li><li><span class="pn">5</span><p>경쟁사 리스크: CU ‘CU 연세우유 생크림빵서 식중독균 검출…판매 중단…’ 이슈가 75개 매체에 보도됐습니다. 유사 상품 · 고객정보 관리 점검 포인트입니다.</p></li></ol></div></section>
+</main>
+<footer><div class="wrap">출처: 네이버 뉴스 검색 API · 수집 기사 2,919건(전체 매체) · 집계 12.1 00:00 ~ 12.8 06:00 · 업데이트 2026.12.14 16:01<br>
+보도자료 판별: 제목 맨 앞이 회사명(세븐일레븐·코리아세븐 / CU·BGF리테일 / GS25·GS리테일 / 이마트24)이고, 경쟁사 비교·부정 이슈 기사가 아니며, 3개 이상 매체가 받아쓴 자료. 같은 자료를 다룬 기사는 1건으로 묶었습니다.<br>
+자동 집계라 일부 누락·오분류가 있을 수 있으니 보고 전 원문 확인을 권장합니다.</div></footer>
+<div class="stripe"></div>
+<script>
+(function(){
+  var box=document.getElementById('dpick'), sel=box.querySelector('select'), cur='2026-12-08';
+  var root=/\/d\/[^\/]*$/.test(location.pathname)?'../':'';
+  if(location.protocol==='file:')return;
+  fetch(root+'d/dates.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||!j.dates||!j.dates.length)return;
+    var W='일월화수목금토';
+    sel.innerHTML='';
+    j.dates.forEach(function(d,i){
+      var x=new Date(d+'T00:00:00+09:00'), o=document.createElement('option');
+      o.value=d; o.textContent=(x.getMonth()+1)+'.'+x.getDate()+' ('+W[x.getDay()]+')'+(i===0?' · 최신':'');
+      if(d===cur)o.selected=true; sel.appendChild(o);
+    });
+    box.style.display='inline-flex';
+    sel.addEventListener('change',function(){
+      location.href=sel.value===j.dates[0]?root:root+'d/'+sel.value+'.html';
+    });
+  }).catch(function(){});
+})();
+</script>
+</body></html>
