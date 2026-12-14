@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4사 보도자료 데일리 대시보드</title>
+<meta name="claude:search" content="편의점 4사(세븐일레븐, CU, GS25, 이마트24) 보도자료를 매일 집계하는 대시보드. 회사별 보도자료와 보도 매체 수, 월간 누적 건수 비교 그래프, 크리스마스 연관 비율, 주제별 구성, 확산력 순위와 리스크 이슈를 보여 준다. 홍보팀 언론 모니터링 보고서.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--g:#008061;--g9:#062A1E;--o:#F58220;--r:#E1251B;--cr:#F4F1E8;--ink:#0E1A14;--ink2:#3A4741;--mu:#6B7871;--ln:#E4DFD2;
+--f:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--d:"Space Grotesk","Pretendard Variable",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--cr);font-family:var(--f);color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.meta{display:flex;justify-content:space-between;font-family:var(--d);font-weight:700;font-size:12px;letter-spacing:.2em;color:var(--mu);padding:14px 0}
+.hero{background:var(--g9);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1fr auto;gap:24px;padding-top:40px;padding-bottom:36px}
+.hero img.logo{height:26px}.wordmark{font-family:var(--d);font-weight:700;font-size:15px;letter-spacing:.2em;color:#8FE0BE}.ey{font-family:var(--d);font-weight:700;font-size:13px;letter-spacing:.28em;color:var(--o);margin-top:26px}
+.big{font-family:var(--d);font-weight:700;font-size:96px;line-height:.95;letter-spacing:-.04em;margin-top:8px}
+.big small{font-size:28px;letter-spacing:0;margin-left:12px;color:rgba(255,255,255,.6)}
+.hero h1{font-size:34px;margin:18px 0 6px;letter-spacing:-.02em}.hero h1 i{color:var(--o);font-style:normal}
+.hero p{margin:0;color:rgba(255,255,255,.7);font-size:15px}.win{font-family:var(--d);color:#8FE0BE;font-size:13px;letter-spacing:.06em;margin-top:10px}
+.kpis{display:flex;gap:36px;margin-top:26px}.kpis b{font-family:var(--d);font-size:42px}.kpis small{font-size:15px;margin-left:3px}
+.kpis span{display:block;font-family:var(--d);font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.55);margin-top:4px}
+.hero .cast{align-self:end;width:300px}
+.stripe{height:8px;background:linear-gradient(90deg,var(--o) 0 33.3%,var(--r) 33.3% 66.6%,var(--g) 66.6%)}
+.sec{padding:44px 0 8px}.sh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:22px}
+.sh .k{font-family:var(--d);font-weight:700;font-size:12px;letter-spacing:.26em;color:var(--o)}.sh h2{margin:6px 0 0;font-size:26px;letter-spacing:-.02em}
+.sh .note{font-size:13px;color:var(--mu);text-align:right}.sh img{height:64px;margin-left:12px}
+.today{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.co{background:#fff;border-radius:16px;overflow:hidden;border-top:6px solid var(--c)}
+.co-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--ln)}
+.co-name{font-weight:800;font-size:18px;color:var(--c)}.co-n{font-family:var(--d);font-weight:700;font-size:40px;line-height:1}.co-n small{font-size:15px;margin-left:2px;font-family:var(--f)}
+.rel{display:block;padding:16px 18px;border-bottom:1px dashed var(--ln)}.rel:hover{background:#FAF8F2}
+.rel-meta{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;align-items:center}
+.rel-meta .t{font-family:var(--d);color:var(--mu)}.rel-meta .tp{background:var(--cr);padding:2px 7px;border-radius:5px;font-weight:600}
+.xm{background:#FDE9E7;color:var(--r);padding:2px 7px;border-radius:5px;font-weight:700}
+.rel-title{font-weight:800;font-size:15.5px;line-height:1.4;margin-top:8px}.rel-sum{font-size:13px;line-height:1.55;color:var(--ink2);margin-top:6px}
+.rel-foot{display:flex;justify-content:flex-end;margin-top:10px;font-size:12px}
+.rel-top{display:flex;gap:14px;align-items:center}.mbig{flex:none;background:var(--c);color:#fff;border-radius:12px;padding:10px 12px;min-width:92px;text-align:center}
+.mbig b{display:block;font-family:var(--d);font-size:40px;line-height:1}.mbig span{display:block;font-size:11.5px;font-weight:700;margin-top:4px}
+.mbig small{display:block;font-size:11px;opacity:.8;margin-top:2px}.rel-top .rel-meta{flex-direction:column;align-items:flex-start;gap:5px}
+.co-n em{display:block;font-style:normal;font-family:var(--f);font-size:12px;color:var(--mu);text-align:right;margin-top:4px}
+.tmat th,.tmat td{padding:6px 4px;border-bottom:1px solid var(--ln);font-size:12.5px}.tmat thead th{color:var(--mu);font-weight:600;white-space:nowrap}
+.tmat tbody th{text-align:left;font-size:14px;font-weight:700}.tmat tbody th i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.tmat tbody th small{display:block;font-weight:500;font-size:11.5px;color:var(--mu);margin:3px 0 0 17px}.tsum{text-align:center;font-family:var(--d);font-weight:700;font-size:16px}.cov{color:var(--c);font-weight:700}
+.fresh{color:var(--o);font-weight:700}.go{color:var(--mu)}.empty{padding:28px 18px;color:var(--mu);font-size:14px;text-align:center}
+.grid2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}.card{background:#fff;border-radius:16px;padding:22px 24px}
+.card h3{margin:0 0 4px;font-size:17px}.card .sub{font-size:12.5px;color:var(--mu);margin-bottom:14px}
+.chart{width:100%;height:auto}.ax{font-family:var(--d);font-size:12px;fill:#8A948F}.lab{font-weight:700;font-size:13px}.labn{font-family:var(--d)}
+table{border-collapse:collapse;width:100%}.rank th{font-size:11.5px;color:var(--mu);text-align:right;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ln)}
+.rank th:nth-child(-n+2){text-align:left}.rank td{padding:12px 8px;border-bottom:1px solid var(--ln);font-size:15px;font-weight:600}
+.rank .num{text-align:right;font-family:var(--d)}.rank .rk{font-family:var(--d);color:var(--mu);width:28px}.rank tr.me td{background:#E2F1EA;font-weight:800}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:0}
+.heat{margin-top:16px}.heat th{font-size:11px;font-weight:600;color:var(--mu);padding:4px 0;text-align:center}.heat th small{font-size:10px}
+.heat th.we{color:var(--r)}.heat tbody th{text-align:left;font-size:13px;color:var(--ink);white-space:nowrap;padding-right:10px}
+.hc{text-align:center;padding:3px 0}.dotn{display:inline-flex;width:26px;height:26px;border-radius:50%;color:#fff;font-family:var(--d);font-weight:700;font-size:12px;align-items:center;justify-content:center}
+.z{color:#CFC8B6}.xrow{display:grid;grid-template-columns:96px 1fr 84px;gap:12px;align-items:center;margin:12px 0}
+.xname{font-weight:700;font-size:14px}.xbar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--cr)}
+.seg{display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--d);font-weight:700;font-size:12px;white-space:nowrap}
+.s-x{background:var(--r)}.s-s{background:var(--o)}.s-e{background:#CFC8B6;color:var(--ink)}
+.xval{text-align:right}.xval b{font-family:var(--d);font-size:20px;display:block}.xval small{font-size:11.5px;color:var(--mu)}.xval b.tb{font-family:var(--f);font-size:13px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.xl{list-style:none;padding:0;margin:14px 0 0;font-size:13px;border-top:1px solid var(--ln)}.xl li{padding:8px 0;border-bottom:1px solid var(--ln)}.xl .d{font-family:var(--d);color:var(--mu);margin-right:8px}
+.tt2 th{font-size:12px;color:var(--mu);font-weight:600;padding:6px}.tt2 tbody th{text-align:left;font-size:13px;color:var(--ink)}
+.tt2 td{text-align:center;padding:5px;position:relative}.tcell{display:block;height:34px;border-radius:8px}.tt2 td b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--d);color:#fff;font-size:14px}
+.ol{list-style:none;padding:0;margin:0}.ol li{display:grid;grid-template-columns:40px 1fr 90px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}
+.ol .no{font-family:var(--d);font-weight:700;font-size:22px;color:var(--g)}.ol .tt{font-weight:700;font-size:14px;line-height:1.4}
+.pill{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:5px;margin-right:8px}
+.ol .bar{height:6px;background:var(--cr);border-radius:4px;margin-top:8px}.ol .bar span{display:block;height:100%;border-radius:4px}
+.cnt{text-align:right;font-family:var(--d);font-weight:700;font-size:26px}.cnt small{font-family:var(--f);font-size:11.5px;color:var(--mu);margin-left:2px}.cnt.r{color:var(--r)}
+.risk li{grid-template-columns:auto 1fr 90px}.rt{font-weight:700;font-size:14px}.rt small{display:block;font-weight:500;color:var(--mu);font-size:12px;margin-top:3px}
+.pts{background:var(--g9);color:#fff;border-radius:18px;padding:28px 30px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start}
+.pts img{width:130px}.pts ol{list-style:none;padding:0;margin:0}.pts li{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.pts .pn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--o);font-family:var(--d);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+.pts p{margin:2px 0 0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.88)}.pts b{color:#8FE0BE}
+footer{background:var(--g9);color:rgba(255,255,255,.6);font-size:12.5px;line-height:1.7;margin-top:44px;padding:26px 0}
+@media(max-width:1000px){.today{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.hero .cast{width:180px}}
+@media(max-width:640px){.wrap{padding:0 16px}.today{grid-template-columns:1fr}.big{font-size:64px}.hero .wrap{grid-template-columns:1fr}.hero .cast{width:200px}.pts{grid-template-columns:1fr}.heat{display:block;overflow-x:auto}}
+</style></head><body>
+<div class="wrap meta"><span>● PR DAILY DASHBOARD</span><span>VOL.%%vol%%</span></div>
+<header class="hero"><div class="wrap"><div>
+  <img class="logo" src="%%logo%%" alt="7-ELEVEN">
+  <div class="ey">CVS PRESS RELEASE MONITOR</div>
+  <div class="big">%%date%%<small>(%%wd%%) %%cutoff%% 기준</small></div>
+  <h1>4사 보도자료 데일리 대시보드<i>.</i></h1>
+  <p>세븐일레븐 · CU · GS25 · 이마트24가 직접 배포한 보도자료를 모아 건수와 내용을 정리했습니다.</p>
+  <div class="win">오늘 집계 %%win%%</div>
+  <div class="kpis"><div><b>%%total_today%%</b><small>건</small><span>TODAY · 4사 보도자료</span></div><div><b>%%today_arts%%</b><small>건</small><span>관련 기사</span></div><div><b>%%period_n%%</b><small>건</small><span>%%cum_lab%% 누계</span></div></div>
+</div><img class="cast" src="%%cast%%" alt=""></div></header>
+<div class="stripe"></div>
+
+<main class="wrap">
+<section class="sec"><div class="sh"><div><div class="k">TODAY · 오늘의 보도자료</div><h2>%%today_lab%%, 회사별 보도자료</h2></div><div style="display:flex;align-items:flex-end"><div class="note">그날 배포가 시작된 보도자료와, 같은 자료를 다룬 기사 · 매체 수<br>카드를 누르면 대표 기사 원문으로 이동</div><img src="%%c1%%" alt=""></div></div>
+<div class="today">%%cols%%</div></section>
+
+<section class="sec"><div class="sh"><div><div class="k">TREND · %%month%%월 누계</div><h2>%%cum_lab%% 보도자료 누적 건수 비교</h2></div><div style="display:flex;align-items:flex-end"><div class="note">%%min_out%%개 이상 매체가 받아쓴 자료 기준</div><img src="%%c3%%" alt=""></div></div>
+<div class="grid2"><div class="card"><h3>누적 추이</h3><div class="sub">날짜별 누적 보도자료 건수 · 굵은 선이 세븐일레븐</div>%%cum_chart%%
+  <table class="heat"><thead><tr><th></th>%%heat_head%%</tr></thead><tbody>%%heat%%</tbody></table></div>
+<div class="card"><h3>누계 순위</h3><div class="sub">일평균 = %%ndays%%일 기준 · 확산 = 건당 받아쓴 매체 수 평균</div>
+  <table class="rank"><thead><tr><th></th><th>회사</th><th>누계</th><th>일평균</th><th>평균 확산</th></tr></thead><tbody>%%rank_rows%%</tbody></table>
+  </div></div></section>
+
+<section class="sec"><div class="sh"><div><div class="k">SEASON · 크리스마스</div><h2>크리스마스 연관 보도자료 비율 (%%cum_lab%%)</h2></div><div style="display:flex;align-items:flex-end"><div class="note">제목·요약에 크리스마스·성탄·산타·트리·케이크 등이 있으면 크리스마스,<br>연말·홈파티·겨울 등은 연말 시즌으로 분류</div><img src="%%c6%%" alt=""></div></div>
+<div class="grid2"><div class="card"><h3>회사별 비율</h3><div class="leg"><span><i style="background:#E1251B"></i>크리스마스</span><span><i style="background:#F58220"></i>연말 시즌</span><span><i style="background:#CFC8B6"></i>그 외</span></div>%%xbars%%</div>
+<div class="card"><h3>크리스마스 연관 보도자료</h3><ul class="xl">%%xlist%%</ul></div></div></section>
+
+<section class="sec"><div class="sh"><div><div class="k">TOPIC · 주제별 구성</div><h2>4사 보도자료 주제별 구성 (%%cum_lab%%)</h2></div><div style="display:flex;align-items:flex-end"><div class="note">대표 제목의 키워드로 분류<br>상품 출시 · 할인·행사 · 협업 · 판매 성과 · 상생·ESG · 서비스</div><img src="%%c3%%" alt=""></div></div>
+<div class="grid2"><div class="card"><h3>회사별 주제 비중</h3><div class="sub">막대 안 숫자 = 건수 · 오른쪽 = 가장 많이 낸 주제</div><div class="leg">%%tleg%%</div>%%tbars%%</div>
+<div class="card"><h3>주제 × 회사 건수</h3><div class="sub">주제마다 가장 많이 퍼진 보도자료 제목을 함께 표시</div>
+  <table class="tmat"><thead><tr><th></th>%%tmat_head%%<th>계</th></tr></thead><tbody>%%tmat%%</tbody></table></div></div></section>
+
+<section class="sec"><div class="sh"><div><div class="k">IMPACT · 확산력 &amp; 리스크</div><h2>가장 많이 퍼진 보도자료 · 경쟁사 이슈</h2></div><div style="display:flex;align-items:flex-end"><div class="note">%%cum_lab%% · 매체 수 = 같은 내용을 다룬 매체(도메인) 수</div><img src="%%c5%%" alt=""></div></div>
+<div class="grid2"><div class="card"><h3>확산력 TOP 5</h3><ul class="ol">%%top5%%</ul></div>
+<div class="card"><h3>리스크 모니터링</h3><div class="sub">회사명이 제목 맨 앞에 온 부정 이슈(위생·사고·정보유출 등) · 5개 매체 이상</div><ul class="ol risk">%%risks%%</ul></div></div></section>
+
+<section class="sec"><div class="sh"><div><div class="k">CHECK POINT · 홍보팀 보고용</div><h2>세븐일레븐 관점 체크포인트</h2></div></div>
+<div class="pts"><img src="%%c1%%" alt=""><ol>%%points%%</ol></div></section>
+</main>
+<footer><div class="wrap">출처: 네이버 뉴스 검색 API · 수집 기사 %%raw_n%%건(전체 매체) · 집계 %%agg_lab%% · 업데이트 %%updated%%<br>
+보도자료 판별: 제목 맨 앞이 회사명(세븐일레븐·코리아세븐 / CU·BGF리테일 / GS25·GS리테일 / 이마트24)이고, 경쟁사 비교·부정 이슈 기사가 아니며, %%min_out%%개 이상 매체가 받아쓴 자료. 같은 자료를 다룬 기사는 1건으로 묶었습니다.<br>
+자동 집계라 일부 누락·오분류가 있을 수 있으니 보고 전 원문 확인을 권장합니다.</div></footer>
+<div class="stripe"></div>
+</body></html>
