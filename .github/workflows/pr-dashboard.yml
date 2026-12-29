@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,8 +36,9 @@ jobs:
         env:
           TZ: Asia/Seoul
         run: |
-          # 이번 달 지난 날짜도 최신 기준·최신 수집분으로 다시 만들어 날짜별 기록을 항상 같은 기준으로 맞춤
-          today=$(date +%F); d=$(date +%Y-%m-02)
+          # 최근 3일치 지난 날짜만 최신 수집분으로 다시 만듦 (전부 다시 만들면 월말로 갈수록 시간 초과)
+          today=$(date +%F); d=$(date -d "$today - 3 days" +%F)
+          first=$(date +%Y-%m-02); if [[ "$d" < "$first" ]]; then d=$first; fi
           while [[ "$d" < "$today" ]]; do
             python -W ignore prdash/build.py --date "$d" --raw prdash/raw.json --out /tmp/past.html --web --archive archive
             d=$(date -d "$d + 1 day" +%F)
