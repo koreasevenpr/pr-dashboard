@@ -22,6 +22,14 @@ TREND = re.compile(r"업계|잇따라|잇달아|트렌드|시장|소비|풍경|�
 BRAND_ALIASES = {n: als for n, als in COMPANIES}
 ALL_ALIASES = [(n, a) for n, als in COMPANIES for a in als]
 DIRECT, REVIEW = 6, 4
+# 외부 기관이 배포한 자료(시상·선정 발표 등) — 4사가 낸 보도자료가 아니므로 회사 실적에서 뺌
+ISSUER = re.compile(r"대한상공회의소|대한상의|한국경영자총협회|경총|한국경제인협회|한경협|한국무역협회|무역협회|중소기업중앙회|중기중앙회"
+                    r"|산업통상자원부|산업부|중소벤처기업부|중기부|농림축산식품부|농식품부|해양수산부|해수부|환경부|고용노동부|노동부"
+                    r"|식품의약품안전처|식약처|공정거래위원회|공정위|기획재정부|기재부|행정안전부|행안부|보건복지부|복지부|국토교통부|국토부"
+                    r"|문화체육관광부|문체부|성평등가족부|여성가족부|금융위원회|금융위|한국소비자원|소비자원|국민권익위원회|권익위"
+                    r"|[가-힣]{2,10}(?:협회|재단|진흥원|연합회)")
+AWARD = re.compile(r"수상|시상|선정|대상|어워드|어워즈|표창|훈장|인증")
+MULTI = re.compile(r"\d+\s*개\s*(?:사|기업|업체|곳)|기업들|수상\s*기업|수상기업|수상사")
 COMMON = {"간편식", "냉장디저트", "디저트", "도시락", "와인", "케이크", "라면", "굿즈", "상생안", "런치플레이션", "프리미엄",
           "가성비", "홈파티", "크리스마스", "연말", "신상", "pb", "bgf", "gs", "md", "ai", "esg", "sns", "ip", "pick", "get", "the", "new"}                     # 점수 기준
 
@@ -132,7 +140,13 @@ def classify(rel: list[dict], rows: list[dict], before_h: int = 6, after_d: int 
         c["_hi"] = max(a["dt"] for a in c["seeds"]) + timedelta(days=after_d)
     for c in rel:
         c.update(direct=[], roundup=[], review=[], excluded=[])
+        for a in c.get("ext_gone", []):            # 외부 기관 배포분은 제외 목록에 사유와 함께 남김
+            c["excluded"].append({"r": a, "score": 0, "why": "외부 기관 발표 기사",
+                                  "reason": f"{a['_ext']} 배포 자료 기사 — 회사 보도자료 아님"})
+    gone = {id(a) for c in rel for a in c.get("ext_gone", [])}
     for r in rows:
+        if id(r) in gone or r.get("_ext"):
+            continue
         t = re.sub(r"[·ㆍ]{2,}", "…", strip_tags(r["title"]))
         text = _txt(r)
         bt = brands_in(t); bd = brands_in(text)
@@ -152,6 +166,9 @@ def classify(rel: list[dict], rows: list[dict], before_h: int = 6, after_d: int 
         sc, why, c = cands[0]
         co = c["company"]
         item = {"r": r, "score": sc, "why": "; ".join(why)}
+        iss = _issuer_sig(t) if AWARD.search(c["title"]) else ""
+        if iss:                                    # 외부 기관 발표 형식 기사는 회사 보도자료 실적에서 제외
+            c["excluded"].append({**item, "reason": f"{iss} 발표 형식 기사 — 회사 보도자료 아님"}); continue
         if sc == 99:
             c["direct"].append(item); continue
         # 같은 브랜드의 다른 보도자료가 더 잘 맞으면 그쪽 — 여기 후보에서는 '다른 보도자료'로 기록
@@ -207,6 +224,58 @@ def classify(rel: list[dict], rows: list[dict], before_h: int = 6, after_d: int 
         c["n_roundup"], c["n_review"] = len(c["roundup"]), len(c["review"])
 
 
+def _issuer_sig(title: str) -> str:
+    """제목이 '외부 기관이 발표한 시상·선정' 형식이면 그 기관명(여러 기업 수상이면 '외부 기관')."""
+    t = strip_tags(title)
+    if release_company(t):                         # 회사명이 주어 → 회사가 낸 자료
+        return ""
+    m = ISSUER.match(t) or (ISSUER.search(t) if AWARD.search(t) else None)
+    if m:
+        return m.group(0)
+    return "외부 기관" if MULTI.search(t) else ""
+
+
+def split_external(rel: list[dict], rows: list[dict], min_outlets: int = 3) -> list[dict]:
+    """시상·선정 묶음을 날짜별로 나눠, 외부 기관(대한상의 등)이 배포한 날의 기사는 회사 보도자료에서 떼어냄.
+    예) 12/14 대한상의 '기업혁신대상' 발표 → 제외 / 12/15 'BGF리테일, ~ 수상' → CU 보도자료."""
+    out = []
+    for c in rel:
+        arts = c["articles"]
+        if sum(bool(AWARD.search(strip_tags(a["title"]))) for a in arts) < len(arts) / 2:
+            out.append(c); continue
+        days: dict = {}
+        for a in arts:
+            days.setdefault(a["dt"].date(), []).append(a)
+        # 그날 같은 내용(상품·상 이름 등)을 다룬 기사 전체를 보고 판단 — 회사명으로 시작하는 기사만 보면 외부 발표인지 모름
+        names = {n for n in features({**c, "seeds": arts})["names"] if len(n) >= 3}
+        ext = {}
+        for d, g in days.items():
+            ids = {id(a) for a in g}
+            pool = g + [r for r in rows if id(r) not in ids and r["dt"].date() == d and names
+                        and any(n in re.sub(r"\s+", "", strip_tags(r["title"])).lower() for n in names)]
+            sig = Counter(s for s in (_issuer_sig(a["title"]) for a in pool) if s)
+            n = sum(sig.values())
+            if n >= 2 and n >= 0.2 * len(pool):
+                named = [k for k, _ in sig.most_common() if k != "외부 기관"]
+                ext[d] = named[0] if named else "외부 기관"
+        if not ext:
+            out.append(c); continue
+        gone = [a for a in arts if a["dt"].date() in ext]
+        for a in gone:
+            a["_ext"] = ext[a["dt"].date()]
+        keep = [a for a in arts if a["dt"].date() not in ext]
+        hosts = {a["host"].removeprefix("www.").removeprefix("m.") for a in keep}
+        if len(hosts) < min_outlets:
+            continue                               # 회사 자체 배포분이 없으면 보도자료 목록에서 뺌
+        tc = Counter(strip_tags(a["title"]) for a in keep if release_company(a["title"]))
+        top = tc.most_common(1)
+        rep = next((a for a in keep if top and top[0][1] >= 2 and strip_tags(a["title"]) == top[0][0]), keep[0])
+        c.update(articles=keep, first=min(a["dt"] for a in keep), title=strip_tags(rep["title"]), desc=rep["desc"], url=rep["url"],
+                 count=len(keep), outlets=len(hosts), ext_gone=gone)
+        out.append(c)
+    return out
+
+
 def releases(rows: list[dict], min_outlets: int = 3) -> list[dict]:
     """1차 묶음 → 보도자료 목록 (같은 날 같은 회사로 갈라진 묶음은 합침)."""
     from analyze import cluster, _match
@@ -222,7 +291,7 @@ def releases(rows: list[dict], min_outlets: int = 3) -> list[dict]:
             else:
                 j += 1
         i += 1
-    return rel
+    return split_external(rel, rows, min_outlets)
 
 
 def extra_queries(rel: list[dict]) -> list[tuple[str, dict]]:
