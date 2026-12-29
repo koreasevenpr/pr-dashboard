@@ -74,25 +74,38 @@ def features(c: dict) -> dict:
     return f
 
 
+def _feat(r: dict) -> dict:
+    """기사 한 건의 비교용 정보 — 처음 한 번만 계산해 두고 재사용 (속도)."""
+    m = r.get("_m")
+    if m is None:
+        t = _txt(r)
+        m = r["_m"] = {"t": t, "flat": re.sub(r"\s+", "", t).lower(), "nums": _nums(t), "words": _words(t),
+                       "people": {x[0] for x in PERSON.findall(t)}, "brands": brands_in(t),
+                       "lead": re.sub(r"[^가-힣A-Za-z0-9]", "", strip_tags(r.get("desc") or ""))[:60]}
+    return m
+
+
 def score(r: dict, f: dict) -> tuple[float, list[str]]:
-    t = _txt(r)
+    m = _feat(r)
     why, s = [], 0.0
-    names = {n for n in f["names"] if n in re.sub(r"\s+", "", t).lower()}
+    names = {n for n in f["names"] if n in m["flat"]}
     if names:
         s += min(3 * len(names), 6); why.append("상품·고유명사 " + ", ".join(sorted(names)[:3]))
-    nums = _nums(t) & f["nums"]
+    nums = m["nums"] & f["nums"]
     if nums:
         s += min(2 * len(nums), 6); why.append("수치 " + ", ".join(sorted(nums)[:3]))
-    ppl = {m[0] for m in PERSON.findall(t)} & f["people"]
+    ppl = m["people"] & f["people"]
     if ppl:
         s += 3; why.append("관계자 " + ", ".join(ppl))
-    words = _words(t) & f["words"]
+    words = m["words"] & f["words"]
     if words:
         s += min(len(words), 4); why.append("특징어 " + ", ".join(sorted(words)[:4]))
-    lead = re.sub(r"[^가-힣A-Za-z0-9]", "", strip_tags(r.get("desc") or ""))[:60]
-    if len(lead) > 25 and any(len(l) > 25 and similar(lead, l, 0.5) for l in f["leads"]):
+    brand = f["brand"] in m["brands"]
+    lead = m["lead"]
+    # 리드문 비교는 가장 느린 계산이라, 브랜드가 나오거나 다른 근거가 하나라도 있을 때만
+    if (brand or s) and len(lead) > 25 and any(len(l) > 25 and similar(lead, l, 0.5) for l in f["leads"]):
         s += 4; why.append("리드문 유사")
-    if f["brand"] in brands_in(t):
+    if brand:
         s += 2; why.append("브랜드 언급")
     return s, why
 
@@ -114,6 +127,9 @@ def classify(rel: list[dict], rows: list[dict], before_h: int = 6, after_d: int 
         c["seeds"] = list(c["articles"])
         c["f"] = features(c)
     seed_of = {id(a): c for c in rel for a in c["seeds"]}
+    for c in rel:                                  # 비교 대상 기간: 첫 보도 -6시간 ~ 마지막 씨앗 기사 +4일
+        c["_lo"] = c["first"] - timedelta(hours=before_h)
+        c["_hi"] = max(a["dt"] for a in c["seeds"]) + timedelta(days=after_d)
     for c in rel:
         c.update(direct=[], roundup=[], review=[], excluded=[])
     for r in rows:
@@ -125,8 +141,7 @@ def classify(rel: list[dict], rows: list[dict], before_h: int = 6, after_d: int 
             continue
         cands = []
         for c in rel:
-            end = max(a["dt"] for a in c["seeds"]) + timedelta(days=after_d)   # 늦게 퍼진 자료도 따라가게
-            if not (c["first"] - timedelta(hours=before_h) <= r["dt"] <= end):
+            if not (c["_lo"] <= r["dt"] <= c["_hi"]):
                 continue
             sc, why = score(r, c["f"])
             if sc >= 2:
