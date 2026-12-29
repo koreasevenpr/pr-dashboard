@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "10 21 * * *"        # UTC 21:10 = 한국시간 매일 06:10
   workflow_dispatch:              # Actions 화면에서 '지금 실행' 버튼
+    inputs:
+      from:
+        description: "이 날짜부터 다시 만들기 (예: 2026-12-23, 비우면 최근 3일)"
+        required: false
+        default: ""
 
 permissions:
   contents: write          # 날짜별 기록(archive/)을 저장소에 쌓기 위해
@@ -39,6 +44,7 @@ jobs:
           # 최근 3일치 지난 날짜만 최신 수집분으로 다시 만듦 (전부 다시 만들면 월말로 갈수록 시간 초과)
           today=$(date +%F); d=$(date -d "$today - 3 days" +%F)
           first=$(date +%Y-%m-02); if [[ "$d" < "$first" ]]; then d=$first; fi
+          if [[ -n "${{ github.event.inputs.from }}" ]]; then d="${{ github.event.inputs.from }}"; fi
           while [[ "$d" < "$today" ]]; do
             python -W ignore prdash/build.py --date "$d" --raw prdash/raw.json --out /tmp/past.html --web --archive archive
             d=$(date -d "$d + 1 day" +%F)
